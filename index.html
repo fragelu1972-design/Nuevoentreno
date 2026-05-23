@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Plan de Running - 6 Meses con Historial Detallado</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --accent-run: #2ecc71;
+            --accent-strength: #9b59b6;
+            --accent-rest: #95a5a6;
+            --border-color: #e2e8f0;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 15px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { font-size: 20px; margin-bottom: 5px; }
+        header p { font-size: 13px; opacity: 0.9; }
+
+        .alert-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            margin: 20px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #555;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 5px;
+        }
+
+        .month-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .month-btn {
+            padding: 10px;
+            background-color: #cbd5e1;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .month-btn.active { background-color: #1e3c72; color: white; }
+
+        .week-selector {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .week-btn {
+            flex: 1;
+            padding: 8px 5px;
+            background-color: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .week-btn.active { background-color: #2a5298; color: white; }
+
+        .day-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 5px;
+        }
+
+        .day-name { font-weight: bold; font-size: 15px; }
+
+        .badges-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .badge.run { background-color: var(--accent-run); }
+        .badge.strength { background-color: var(--accent-strength); }
+        .badge.rest { background-color: var(--accent-rest); }
+        .badge.heart { background-color: #e74c3c; }
+
+        .day-desc { font-size: 13px; color: #555; margin-bottom: 12px; }
+
+        .guide-toggle-btn {
+            display: inline-block;
+            background-color: #f0f4f8;
+            color: var(--accent-strength);
+            border: 1px solid #d6bcfa;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .guide-toggle-btn:hover { background-color: #e9d8fd; }
+
+        .exercise-guide-panel {
+            display: none;
+            background-color: #faf5ff;
+            border-left: 3px solid var(--accent-strength);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #4a5568;
+        }
+
+        .exercise-guide-panel strong { color: #553c9a; }
+        .guide-section { margin-bottom: 8px; }
+        .guide-section:last-child { margin-bottom: 0; }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 10px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        .checkbox-container input { width: 18px; height: 18px; }
+
+        .day-card.completed { border-color: var(--accent-run); background-color: #f0fff4; }
+        .day-card.completed .checkbox-container { background-color: #e6fffa; color: #276749; }
+
+        .stats-box, .weight-box {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+        }
+
+        .stats-grid { display: flex; justify-content: space-between; margin-top: 10px; }
+        .stat-item { flex: 1; padding: 10px; background-color: #f8fafc; border-radius: 8px; margin: 0 4px; text-align: center;}
+        .stat-number { font-size: 18px; font-weight: bold; color: #2a5298; }
+        .stat-label { font-size: 11px; color: #666; }
+
+        .weight-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+        .weight-input { width: 85px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; text-align: center; }
+        .weight-btn-save { background-color: #2a5298; color: white; border: none; padding: 8px 15px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+
+        .weight-history, .summary-list { margin-top: 12px; max-height: 220px; overflow-y: auto; font-size: 12px; color: #666; border-top: 1px solid #edf2f7; padding-top: 8px; }
+        .history-item, .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #f0f4f8; gap: 10px; }
+        
+        .summary-text { flex: 1; line-height: 1.4; padding-right: 5px; }
+
+        .delete-btn {
+            background-color: #ffebec;
+            color: #e74c3c;
+            border: 1px solid #fadbd8;
+            border-radius: 4px;
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .delete-btn:hover { background-color: #e74c3c; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mi Plan de Running (6 Meses)</h1>
+        <p>Edad: 54 años | Condromalacia Rodilla Izquierda</p>
+        <p style="margin-top: 4px; font-weight: bold; color: #68d391;">💡 Cadencia: ~170-175 ppm (Paso corto y reactivo)</p>
+        <p style="font-size: 11px; opacity: 0.8;">❤️ FcMax Estimada: 170 ppm (Z1:<119 | Z2:119-136 | Z3:136-153)</p>
+    </header>
+
+    <div class="alert-box">
+        <strong>⚠️ Regla de Oro:</strong> Dolor > 3 en la rodilla significa parar inmediatamente. No arriesgues el cartílago.
+    </div>
+
+    <div class="section-title">Selecciona el Mes</div>
+    <div class="month-selector">
+        <button id="btn-m1" class="month-btn active" onclick="switchMonth(1)">Mes 1 (Adap.)</button>
+        <button id="btn-m2" class="month-btn" onclick="switchMonth(2)">Mes 2 (Consol.)</button>
+        <button id="btn-m3" class="month-btn" onclick="switchMonth(3)">Mes 3 (Carrera)</button>
+        <button id="btn-m4" class="month-btn" onclick="switchMonth(4)">Mes 4 (Base)</button>
+        <button id="btn-m5" class="month-btn" onclick="switchMonth(5)">Mes 5 (Volum.)</button>
+        <button id="btn-m6" class="month-btn" onclick="switchMonth(6)">Mes 6 (Test 10K)</button>
+    </div>
+
+    <div class="section-title">Semana del Mes</div>
+    <div class="week-selector">
+        <button id="btn-w1" class="week-btn active" onclick="switchWeek(1)">Semana 1</button>
+        <button id="btn-w2" class="week-btn" onclick="switchWeek(2)">Semana 2</button>
+        <button id="btn-w3" class="week-btn" onclick="switchWeek(3)">Semana 3</button>
+        <button id="btn-w4" class="week-btn" onclick="switchWeek(4)">Semana 4</button>
+    </div>
+
+    <div id="days-container"></div>
+
+    <div class="section-title">Resumen y Progreso</div>
+    <div class="stats-box">
+        <div style="font-weight: bold; font-size: 14px;">Entrenamientos Totales Realizados</div>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" id="count-run">0</div>
+                <div class="stat-label">Running</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="count-strength">0</div>
+                <div class="stat-label">Fuerza Rodilla</div>
+            </div>
+        </div>
+        <div style="font-weight: bold; font-size: 13px; margin-top: 15px;">Historial Detallado de Sesiones</div>
+        <div class="summary-list" id="summary-history-list"></div>
+    </div>
+
+    <div class="weight-box">
+        <div style="font-weight: bold; font-size: 14px;">Control de Peso</div>
+        <div class="weight-row">
+            <input type="number" id="current-weight" class="weight-input" step="0.1" value="82.0">
+            <span style="font-size: 13px;">kg</span>
+            <button class="weight-btn-save" onclick="saveWeight()">Registrar</button>
+        </div>
+        <div class="weight-history" id="weight-history-list"></div>
+    </div>
+</div>
+
+<script>
+    const exerciseGuides = {
+        base: `
+            <div class="guide-section"><strong>1. Sentadillas Controladas (3x10):</strong> Inicia el movimiento llevando la cadera hacia atrás (como si te fueras a sentar). Baja muy lento (tarda 3-4 segundos). No bajes más de 90° (usa una silla de tope por detrás).</div>
+            <div class="guide-section"><strong>2. Puentes de Glúteo (3x12):</strong> Tumbado boca arriba con rodillas dobladas. Empuja con fuerza los talones contra el suelo y eleva la cadera alineando rodillas y hombros. Aprieta el culo 2 segundos arriba. El glúteo fuerte absorbe el impacto.</div>
+            <div class="guide-section"><strong>3. Zancadas Estáticas sin Peso:</strong> Da un paso largo al frente. Baja el torso en vertical. Mantén el tronco ligeramente inclinado hacia delante para derivar el esfuerzo al glúteo y descargar la rótula izquierda.</div>
+        `,
+        vasto: `
+            <div class="guide-section"><strong>1. Isométricos de Cuádriceps (Extensión Terminal):</strong> Sentado con pierna estirada. Coloca una toalla enrollada bajo tu rodilla izquierda. Empújala hacia abajo intentando aplastarla contra el suelo mientras contraes el muslo. El talón debe flotar ligeramente. Mantén 5-7 segundos. Es el escudo de tu rótula.</div>
+            <div class="guide-section"><strong>2. Elevación de Pierna Recta (3x12):</strong> Tumbado boca arriba, fija la rodilla izquierda recta y eleva la pierna unos 30 cm manteniendo el cuádriceps contraído.</div>
+            <div class="guide-section"><strong>3. Core (Planchas 3x30"):</strong> Codos alineados con hombros, cuerpo recto como una tabla. Mantener firme el abdomen protege el patrón de zancada.</div>
+        `,
+        iso: `
+            <div class="guide-section"><strong>1. Sentadillas Isométricas en Pared (3x20"):</strong> Apoya la espalda plana contra la pared y baja hasta una posición de silla alta. Aguanta inmóvil. Activa cuádriceps sin rozamiento articular en la rótula.</div>
+            <div class="guide-section"><strong>2. Elevación de Talones (Sóleos y Gemelos):</strong> Apóyate en la pared. Flexiona un poco las rodillas y, manteniéndolas dobladas, sube y baja talones (3x15). El sóleo amortigua hasta 8 veces tu peso.</div>
+        `,
+        cadera: `
+            <div class="guide-section"><strong>1. El 'Clam' o Almeja (3x15):</strong> Tumbado de lado con rodillas a 90° y talones juntos. Abre la rodilla de arriba sin separar talones y sin girar la espalda. Activa el glúteo medio, impidiendo que la rodilla colapse hacia dentro al correr.</div>
+            <div class="guide-section"><strong>2. Pasos Laterales con Banda:</strong> Coloca banda en tobillos y camina de lado en posición de semi-sentadilla.</div>
+        `,
+        posterior: `
+            <div class="guide-section"><strong>1. Peso Muerto Rumano (3x12):</strong> De pie, rodillas fijas (casi estiradas). Lleva el culo hacia atrás doblando el torso con espalda totalmente recta. Siente el estiramiento en la parte trasera del muslo (isquiotibiales), no en la rodilla. Balancea las fuerzas frontales y traseras.</div>
+            <div class="guide-section"><strong>2. Puentes de Glúteo Monopodales (3x8 por pierna):</strong> Igual al puente clásico, pero dejando una pierna estirada en el aire. Fuerza pura y aislada.</div>
+        `,
+        bulgara: `
+            <div class="guide-section"><strong>1. Sentadilla Búlgara (3x8 por pierna):</strong> Un pie apoyado atrás en una silla, da un paso adelante con la pierna izquierda. Baja recto. Inclina el tronco hacia delante para transferir la carga al glúteo y quitar presión a la rótula lesionada. Corrige desequilibrios.</div>
+            <div class="guide-section"><strong>2. Equilibrio Propioceptivo:</strong> Quédate de pie sobre la pierna izquierda encima de una almohada durante 45 segundos para entrenar los micro-estabilizadores de la rodilla.</div>
+        `,
+        avanzada: `
+            <div class="guide-section"><strong>1. Peso Muerto Rumano Monopodal (3x8):</strong> Haz el peso muerto inclinándote sobre la pierna izquierda mientras la derecha sube recta por detrás. Excelente para equilibrar fuerzas y estabilidad en carrera.</div>
+            <div class="guide-section"><strong>2. Sentadilla Excéntrica a una pierna (Pistol Asistida en Caja 3x6):</strong> Siéntate en una silla apoyando solo la pierna izquierda, controla la bajada muy lentamente (3-4 segundos). Ayúdate con las manos para subir. Fuerza máxima para el cuádriceps izquierdo.</div>
+        `
+    };
+
+    const programData = {
+        1: {
+            1: [
+                { id: "m1_w1_d1", type: "run", heart: "Z1-Z2 (<136 ppm)", label: "Lun - CACO Inicial", desc: "5' andando + 6 series de [3' carrera suave / 2' caminar] + 5' andando. Muy suave." },
+                { id: "m1_w1_d2", type: "strength", guide: "base", heart: "Z1 (<119 ppm)", label: "Mar - Fuerza Base", desc: "Rutina inicial de activación muscular para blindar la rótula izquierda." },
+                { id: "m1_w1_d3", type: "run", heart: "Z1-Z2 (<136 ppm)", label: "Mié - CACO Rutina", desc: "5' andando + 6 series de [3' carrera suave / 2' caminar] + 5' andando. Controla impactos." },
+                { id: "m1_w1_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Permite al cartílago asimilar el esfuerzo." },
+                { id: "m1_w1_d5", type: "strength", guide: "vasto", heart: "Z1 (<119 ppm)", label: "Vie - Vasto Interno", desc: "Enfoque prioritario en el vasto interno y estabilización del core." },
+                { id: "m1_w1_d6", type: "run", heart: "Z1-Z2 (<136 ppm)", label: "Sáb - CACO Progresivo", desc: "5' andando + 5 series de [4' carrera suave / 2' caminar] + 5' andando. Terreno blando." },
+                { id: "m1_w1_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Camina sin prisas." }
+            ],
+            2: [
+                { id: "m1_w2_d1", type: "run", heart: "Z1-Z2 (<136 ppm)", label: "Lun - CACO Control", desc: "5' andando + 5 series de [4' carrera suave / 2' caminar] + 5' andando." },
+                { id: "m1_w2_d2", type: "strength", guide: "iso", heart: "Z1", label: "Mar - Fuerza Isométrica", desc: "Trabajo sin movimiento articular para proteger cartílagos desgastados." },
+                { id: "m1_w2_d3", type: "run", heart: "Z1-Z2", label: "Mié - CACO Estabilidad", desc: "5' andando + 4 series de [5' carrera suave / 2' caminar] + 5' andando." },
+                { id: "m1_w2_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Día de asimilación." },
+                { id: "m1_w2_d5", type: "strength", guide: "cadera", heart: "Z1", label: "Vie - Estabilidad Cadera", desc: "Fortalecimiento de abductores para evitar la caída interna de la rodilla." },
+                { id: "m1_w2_d6", type: "run", heart: "Z2 (119-136 ppm)", label: "Sáb - CACO Volumen", desc: "5' andando + 4 series de [6' carrera suave / 2' caminar] + 5' andando." },
+                { id: "m1_w2_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Recuperación." }
+            ],
+            3: [
+                { id: "m1_w3_d1", type: "run", heart: "Z2", label: "Lun - CACO Ritmo Fijo", desc: "5' andando + 4 series de [6' carrera suave / 1:30' caminar] + 5' andando." },
+                { id: "m1_w3_d2", type: "strength", guide: "base", heart: "Z1", label: "Mar - Fuerza Resistencia", desc: "Ejecución perfecta con repeticiones controladas." },
+                { id: "m1_w3_d3", type: "run", heart: "Z2", label: "Mié - CACO Consolidación", desc: "5' andando + 3 series de [8' carrera suave / 2' caminar] + 5' andando." },
+                { id: "m1_w3_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Cuida la rodilla." },
+                { id: "m1_w3_d5", type: "strength", guide: "vasto", heart: "Z1", label: "Vie - Fuerza Específica", desc: "Excéntricos muy suaves y trabajo analítico de cuádriceps." },
+                { id: "m1_w3_d6", type: "run", heart: "Z2-Z3 (<145 ppm)", label: "Sáb - CACO Largo", desc: "5' andando + 2 series de [12' carrera suave / 2' caminar] + 5' andando." },
+                { id: "m1_w3_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Estiramientos suaves." }
+            ],
+            4: [
+                { id: "m1_w4_d1", type: "run", heart: "Z2", label: "Lun - CACO Mantenimiento", desc: "5' andando + 2 series de [12' carrera suave / 2' caminar]." },
+                { id: "m1_w4_d2", type: "strength", guide: "iso", heart: "Z1", label: "Mar - Fuerza Descarga", desc: "Rutina sin cargas para relajar la musculatura periférica." },
+                { id: "m1_w4_d3", type: "run", heart: "Z2-Z3", label: "Mié - CACO Pre-test", desc: "15' carrera suave + 2' caminar + 10' carrera suave." },
+                { id: "m1_w4_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Duerme bien y relaja piernas." },
+                { id: "m1_w4_d5", type: "strength", guide: "cadera", heart: "Z1", label: "Vie - Movilidad Activa", desc: "Core ligero y ejercicios de movilidad de cadera y tobillo." },
+                { id: "m1_w4_d6", type: "run", heart: "Z2-Z3 (130-150 ppm)", label: "Sáb - ¡EL TEST DEL MES!", desc: "Intenta hacer de 25 a 30 minutos de carrera continua suave seguidos. ¡Escucha tu rodilla!" },
+                { id: "m1_w4_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso y Evaluación", desc: "Analiza sensaciones de la rodilla izquierda." }
+            ]
+        },
+        2: {
+            1: [
+                { id: "m2_w1_d1", type: "run", heart: "Z2", label: "Lun - CACO Firme", desc: "5' andar + 3 series de [10' correr suave / 2' caminar]." },
+                { id: "m2_w1_d2", type: "strength", guide: "posterior", label: "Mar - Fuerza Rodilla", desc: "Fortalecimiento de la cadena posterior para equilibrar la articulación." },
+                { id: "m2_w1_d3", type: "run", heart: "Z2", label: "Mié - CACO Continuo", desc: "5' andar + 2 series de [12' correr / 1:30' caminar] + 5' andar." },
+                { id: "m2_w1_d4", type: "rest", label: "Jue - Descanso Total", desc: "Cero impactos." },
+                { id: "m2_w1_d5", type: "strength", guide: "base", label: "Vie - Tren Inferior", desc: "Estabilidad del cuádriceps mediante sentadilla y puentes." },
+                { id: "m2_w1_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Transición", desc: "20' carrera continua suave + 2' caminar + 10' carrera continua." },
+                { id: "m2_w1_d7", type: "rest", label: "Dom - Descanso Total", desc: "Recuperación." }
+            ],
+            2: [
+                { id: "m2_w2_d1", type: "run", heart: "Z2", label: "Lun - Bloques de 12'", desc: "5' andar + 2 series de [12' correr / 1' caminar] + 5' andar." },
+                { id: "m2_w2_d2", type: "strength", guide: "vasto", label: "Mar - Fuerza y Control", desc: "Activación del vasto interno mediante excéntricos controlados." },
+                { id: "m2_w2_d3", type: "run", heart: "Z2", label: "Mié - Bloques Estables", desc: "2 series de [12' correr / 1' caminar]. Control estricto de cadencia (~172 ppm)." },
+                { id: "m2_w2_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Permite regeneración del cartílago." },
+                { id: "m2_w2_d5", type: "strength", guide: "cadera", label: "Vie - Core y Glúteo", desc: "Glúteo medio y transverso del abdomen trabajando en sinergia." },
+                { id: "m2_w2_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Mayor Bloque", desc: "20' carrera continua suave + 2' caminar + 10' carrera continua." },
+                { id: "m2_w2_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Relajación." }
+            ],
+            3: [
+                { id: "m2_w3_d1", type: "run", heart: "Z2", label: "Lun - Bloque Único Corto", desc: "20' carrera continua suave directa (sin cortes) + 5' andar." },
+                { id: "m2_w3_d2", type: "strength", guide: "posterior", label: "Mar - Fuerza Cadena Trasera", desc: "Trabajo en isquiotibiales y pantorrillas (gemelos y sóleos)." },
+                { id: "m2_w3_d3", type: "run", heart: "Z2", label: "Mié - El Penúltimo CACO", desc: "15' correr + 2' caminar + 15' correr. Total 30' de carrera acumulada." },
+                { id: "m2_w3_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Asimilación fundamental." },
+                { id: "m2_w3_d5", type: "strength", guide: "iso", label: "Vie - Trabajo de Sóleo", desc: "Sóleos con rodilla flexionada y ejercicios isométricos preventivos." },
+                { id: "m2_w3_d6", type: "run", heart: "Z2-Z3", label: "Sáb - El Test de los 32'", desc: "Intenta completar 32 minutos de carrera continua muy suave del tirón." },
+                { id: "m2_w3_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Camina o estira suave." }
+            ],
+            4: [
+                { id: "m2_w4_d1", type: "run", heart: "Z1-Z2", label: "Lun - Descarga Suave", desc: "15' carrera continua regenerativa. Muy fácil." },
+                { id: "m2_w4_d2", type: "strength", guide: "cadera", label: "Mar - Fuerza Ligera", desc: "Fuerza muy controlada enfocada en la movilidad de la cadera." },
+                { id: "m2_w4_d3", type: "run", heart: "Z2", label: "Mié - Ritmo Base", desc: "20' carrera continua regular en llano." },
+                { id: "m2_w4_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Asimilación del mes." },
+                { id: "m2_w4_d5", type: "strength", guide: "base", label: "Vie - Movilidad Articular", desc: "Rutina básica corporal sin cargas antes del test de fin de mes." },
+                { id: "m2_w4_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Test de Consolidación", desc: "35 minutos de carrera continua uniforme." },
+                { id: "m2_w4_d7", type: "rest", heart: "Reposo", label: "Dom - Fin de Fase 2", desc: "Descanso absoluto." }
+            ]
+        },
+        3: {
+            1: [
+                { id: "m3_w1_d1", type: "run", heart: "Z2", label: "Lun - Adiós CACO", desc: "30' carrera continua fija. Sin caminar intermedio. Ritmo muy controlado." },
+                { id: "m3_w1_d2", type: "strength", guide: "base", label: "Mar - Fuerza Potencia", desc: "Carga moderada para mejorar la resiliencia articular global." },
+                { id: "m3_w1_d3", type: "run", heart: "Z2", label: "Mié - Carrera Corta", desc: "25' carrera continua limpia. Busca sensaciones de fluidez y ligereza." },
+                { id: "m3_w1_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Deja recuperar las estructuras internas." },
+                { id: "m3_w1_d5", type: "strength", guide: "posterior", label: "Vie - Cadera Posterior", desc: "Enfoque firme en glúteo mayor e isquiotibiales profundos." },
+                { id: "m3_w1_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Rodaje Stable", desc: "35' carrera continua suave. Mantén pisada corta y no alargues zancada." },
+                { id: "m3_w1_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Felicítate, ya corres 35 minutos." }
+            ],
+            2: [
+                { id: "m3_w2_d1", type: "run", heart: "Z2", label: "Lun - Consolidación 30'", desc: "30' carrera continua uniforme. Terreno llano." },
+                { id: "m3_w2_d2", type: "strength", guide: "vasto", label: "Mar - Fuerza Vasto Fijo", desc: "Aislamiento del vasto oblicuo para estabilizar la rótula izquierda." },
+                { id: "m3_w2_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Corto", desc: "25' carrera continua regenerativa. Pulso bajo." },
+                { id: "m3_w2_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Hidratación and relax." },
+                { id: "m3_w2_d5", type: "strength", guide: "iso", label: "Vie - Amortiguación Sóleo", desc: "Fortalecimiento de sóleos y gemelos de forma estática profunda." },
+                { id: "m3_w2_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Progresión Temporal", desc: "38' carrera continua cómoda. Busca ritmos constantes." },
+                { id: "m3_w2_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Descanso." }
+            ],
+            3: [
+                { id: "m3_w3_d1", type: "run", heart: "Z2", label: "Lun - Base Sólida", desc: "32' carrera continua limpia." },
+                { id: "m3_w3_d2", type: "strength", guide: "posterior", label: "Mar - Fuerza Cadena Posterior", desc: "Uso de peso muerto y variantes para empuje trasero simétrico." },
+                { id: "m3_w3_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Vivo", desc: "30' carrera continua incrementando un pelín el ritmo al final." },
+                { id: "m3_w3_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Asimilación de impactos." },
+                { id: "m3_w3_d5", type: "strength", guide: "cadera", label: "Vie - Core y Cadera", desc: "Estabilización lateral profunda de la pelvis." },
+                { id: "m3_w3_d6", type: "run", heart: "Z2-Z3", label: "Sáb - El Hito de los 40'", desc: "40 minutos de carrera continua suave. ¡Un hito clave!" },
+                { id: "m3_w3_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Disfruta el descanso." }
+            ],
+            4: [
+                { id: "m3_w4_d1", type: "run", heart: "Z1-Z2", label: "Lun - Descarga", desc: "20' carrera muy suave de recuperación." },
+                { id: "m3_w4_d2", type: "strength", guide: "iso", label: "Mar - Movilidad Sencilla", desc: "Isométricos sencillos sin sobrecarga mecánica." },
+                { id: "m3_w4_d3", type: "run", heart: "Z2", label: "Mié - Mantenimiento", desc: "25' carrera continua stable." },
+                { id: "m3_w4_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Preparación." },
+                { id: "m3_w4_d5", type: "strength", guide: "vasto", label: "Vie - Activación Vasto", desc: "Recordatorio neural al vasto interno antes del test." },
+                { id: "m3_w4_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Test del Tercer Mes", desc: "40 minutos continuos controlando la técnica de pisada." },
+                { id: "m3_w4_d7", type: "rest", heart: "Reposo", label: "Dom - Fin del Mes 3", desc: "¡Evolución media completada!" }
+            ]
+        },
+        4: {
+            1: [
+                { id: "m4_w1_d1", type: "run", heart: "Z2", label: "Lun - Base Aeróbica", desc: "35' carrera continua estable. Cadencia obligatoria 172+ ppm." },
+                { id: "m4_w1_d2", type: "strength", guide: "bulgara", label: "Mar - Fuerza Búlgara Inicial", desc: "Introducción al trabajo unipodal controlado para balancear fuerzas." },
+                { id: "m4_w1_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Medio", desc: "30' carrera continua en terreno suave (tierra o césped)." },
+                { id: "m4_w1_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Recuperación ósea y de cartílago." },
+                { id: "m4_w1_d5", type: "strength", guide: "vasto", label: "Vie - Blindaje Rótula", desc: "Excéntrico en plano inclinado para potenciar el tendón rotuliano." },
+                { id: "m4_w1_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Volumen Mayor", desc: "42' carrera continua cómoda. Controla el ritmo inicial." },
+                { id: "m4_w1_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Reposo." }
+            ],
+            2: [
+                { id: "m4_w2_d1", type: "run", heart: "Z2", label: "Lun - Rodaje 35'", desc: "35' carrera continua regular." },
+                { id: "m4_w2_d2", type: "strength", guide: "posterior", label: "Mar - Fuerza Isquios Pro", desc: "Potenciación de la parte trasera del muslo con control." },
+                { id: "m4_w2_d3", type: "run", heart: "Z2-Z3", label: "Mié - Cambios de Ritmo", desc: "30' totales: Incluye 4 aceleraciones suaves de 30\" en Z3." },
+                { id: "m4_w2_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Descanso estricto." },
+                { id: "m4_w2_d5", type: "strength", guide: "bulgara", label: "Vie - Excéntrico y Búlgara", desc: "Estimulación combinada monopodal para potenciar la rodilla izquierda." },
+                { id: "m4_w2_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Rompiendo Barrera", desc: "45 minutos de carrera continua cómoda. ¡Gran volumen!" },
+                { id: "m4_w2_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Día de asimilación." }
+            ],
+            3: [
+                { id: "m4_w3_d1", type: "run", heart: "Z2", label: "Lun - Rodaje Estabilizador", desc: "38' carrera continua limpia." },
+                { id: "m4_w3_d2", type: "strength", guide: "bulgara", label: "Mar - Fuerza Monopodial Pro", desc: "Trabajo a una pierna aislando desequilibrios corporales." },
+                { id: "m4_w3_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Corto", desc: "30' carrera continua regenerativa." },
+                { id: "m4_w3_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Cuida las articulaciones." },
+                { id: "m4_w3_d5", type: "strength", guide: "cadera", label: "Vie - Glúteo e Isquios", desc: "Alineación de cadera para proteger la rótula externa." },
+                { id: "m4_w3_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Máximo Volumen", desc: "45' carrera continua controlada. Monitorea las pulsaciones." },
+                { id: "m4_w3_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Estiramientos profundos." }
+            ],
+            4: [
+                { id: "m4_w4_d1", type: "run", heart: "Z1-Z2", label: "Lun - Semana de Descarga", desc: "25' carrera suave asimilativa." },
+                { id: "m4_w4_d2", type: "strength", guide: "iso", label: "Mar - Fuerza Mantenimiento", desc: "Isometría regenerativa de cuádriceps en pared." },
+                { id: "m4_w4_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Corto", desc: "30' carrera continua regular." },
+                { id: "m4_w4_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Descanso total." },
+                { id: "m4_w4_d5", type: "strength", guide: "vasto", label: "Vie - Movilidad Articular", desc: "Movilidad de tobillo combinada con activación neural del vasto." },
+                { id: "m4_w4_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Test Estabilidad 45'", desc: "45 minutos de carrera continua uniforme sin molestias." },
+                { id: "m4_w4_d7", type: "rest", heart: "Reposo", label: "Dom - Fin del Mes 4", desc: "Evalúa rodilla." }
+            ]
+        },
+        5: {
+            1: [
+                { id: "m5_w1_d1", type: "run", heart: "Z2", label: "Lun - Entrada Resistencia", desc: "40' carrera continua en progresión uniforme." },
+                { id: "m5_w1_d2", type: "strength", guide: "avanzada", label: "Mar - Fuerza Avanzada", desc: "Ejercicios monopodales avanzados combinando equilibrio e isometría." },
+                { id: "m5_w1_d3", type: "run", heart: "Z2", label: "Mié - Rodaje de Control", desc: "35' carrera continua stable." },
+                { id: "m5_w1_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Asimilación." },
+                { id: "m5_w1_d5", type: "strength", guide: "bulgara", label: "Vie - Búlgara y Core", desc: "Fortalecimiento simétrico e integral de la pelvis." },
+                { id: "m5_w1_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Hacia los 50'", desc: "48' carrera continua cómoda. Controla zancadas bajando." },
+                { id: "m5_w1_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Descanso." }
+            ],
+            2: [
+                { id: "m5_w2_d1", type: "run", heart: "Z2", label: "Lun - Rodaje 40'", desc: "40' carrera continua uniforme." },
+                { id: "m5_w2_d2", type: "strength", guide: "avanzada", label: "Mar - Fuerza Rodilla Pro", desc: "Sentadilla excéntrica a una pierna para potenciar el muslo izquierdo." },
+                { id: "m5_w2_d3", type: "run", heart: "Z2-Z3", label: "Mié - Fartlek Suave", desc: "35' totales: Hacer 5 bloques de [2' vivo (Z3) / 2' regenerativo]." },
+                { id: "m5_w2_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Indispensable." },
+                { id: "m5_w2_d5", type: "strength", guide: "posterior", label: "Vie - Isquios y Sóleos", desc: "Cadena de amortiguación trasera e inferior." },
+                { id: "m5_w2_d6", type: "run", heart: "Z2-Z3", label: "Sáb - ¡50 Minutos!", desc: "50 minutos de carrera continua regular. Mantén cadencia." },
+                { id: "m5_w2_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Asimilación de la tirada larga." }
+            ],
+            3: [
+                { id: "m5_w3_d1", type: "run", heart: "Z2", label: "Lun - Consolidación 42'", desc: "42' carrera continua en terreno llano." },
+                { id: "m5_w3_d2", type: "strength", guide: "avanzada", label: "Mar - Fuerza Carga Máxima", desc: "Enfoque de fuerza máxima con control rotuliano estricto." },
+                { id: "m5_w3_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Corto Activo", desc: "35' carrera continua buscando fluidez." },
+                { id: "m5_w3_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Relaja musculatura." },
+                { id: "m5_w3_d5", type: "strength", guide: "cadera", label: "Vie - Glúteo e Anti-rotación", desc: "Fuerza en caderas para blindar el eje de la rodilla." },
+                { id: "m5_w3_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Máxima Tirada", desc: "52 minutos de carrera continua controlada. Mayor volumen." },
+                { id: "m5_w3_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Descanso absoluto." }
+            ],
+            4: [
+                { id: "m5_w4_d1", type: "run", heart: "Z1-Z2", label: "Lun - Descarga Pre-mes final", desc: "30' carrera continua muy suave." },
+                { id: "m5_w4_d2", type: "strength", guide: "iso", label: "Mar - Fuerza Descarga", desc: "Mantenimiento isométrico sin fatiga articular acumulada." },
+                { id: "m5_w4_d3", type: "run", heart: "Z2", label: "Mié - Rodaje Base", desc: "35' carrera continua uniforme." },
+                { id: "m5_w4_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Descanso total." },
+                { id: "m5_w4_d5", type: "strength", guide: "vasto", label: "Vie - Elasticidad y Vasto", desc: "Preparación integral del muslo izquierdo ante el mes cumbre." },
+                { id: "m6_w4_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Test 50'", desc: "50 minutos de carrera continua sólida." },
+                { id: "m5_w4_d7", type: "rest", heart: "Reposo", label: "Dom - Fin del Mes 5", desc: "Preparado para el mes final." }
+            ]
+        },
+        6: {
+            1: [
+                { id: "m6_w1_d1", type: "run", heart: "Z2", label: "Lun - Volumen Consolidado", desc: "45' carrera continua uniforme. Cadencia en 172-175 ppm impecable." },
+                { id: "m6_w1_d2", type: "strength", guide: "avanzada", label: "Mar - Fuerza Rodilla Avanzada", desc: "Rutina cumbre de fuerza unipodal y equilibrio dinámico." },
+                { id: "m6_w1_d3", type: "run", heart: "Z2", label: "Mié - Ritmo Objetivo", desc: "40' carrera continua buscando mantener ritmo constante." },
+                { id: "m6_w1_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Asimilación." },
+                { id: "m6_w1_d5", type: "strength", guide: "vasto", label: "Vie - Blindaje Final", desc: "Isométricos combinados del vasto oblicuo medial." },
+                { id: "m6_w1_d6", type: "run", heart: "Z2-Z3", label: "Sáb - Buscando los 55'", desc: "55 minutos de carrera continua regular." },
+                { id: "m6_w1_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Recuperación." }
+            ],
+            2: [
+                { id: "m6_w2_d1", type: "run", heart: "Z2", label: "Lun - Rodaje 45'", desc: "45' carrera continua aeróbica pura." },
+                { id: "m6_w2_d2", type: "strength", guide: "bulgara", label: "Mar - Fuerza Búlgara Intensa", desc: "Potenciación de cuádriceps y balance pélvico." },
+                { id: "m6_w2_d3", type: "run", heart: "Z2-Z3", label: "Mié - Bloques de Ritmo", desc: "40' totales: Hacer 3 bloques de 5' un pelín más rápidos (Z3)." },
+                { id: "m6_w2_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Descanso articular obligado." },
+                { id: "m6_w2_d5", type: "strength", guide: "cadera", label: "Vie - Core y Cadera Lateral", desc: "Asegurar la estabilidad del glúteo medio ante la tirada larga definitiva." },
+                { id: "m6_w2_d6", type: "run", heart: "Z2-Z3", label: "Sáb - El Pre-Test (58')", desc: "58 minutos de carrera continua regular. Siente el control." },
+                { id: "m6_w2_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso Total", desc: "Relax." }
+            ],
+            3: [
+                { id: "m6_w3_d1", type: "run", heart: "Z2", label: "Lun - Rodaje Corto de Ajuste", desc: "40' carrera continua muy suave." },
+                { id: "m6_w3_d2", type: "strength", guide: "iso", label: "Mar - Fuerza Estabilidad Ligera", desc: "Activación imétrica fina en pared sin fatigar piernas." },
+                { id: "m6_w3_d3", type: "run", heart: "Z2", label: "Mié - Última Activación", desc: "30' carrera continua ágil con 3 rectas de 50m sueltas." },
+                { id: "m6_w3_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Cero fatiga acumulada." },
+                { id: "m6_w3_d5", type: "strength", guide: "cadera", label: "Vie - Estiramientos y Masajes", desc: "Sesión libre de foam roller y descarga muscular antes del test." },
+                { id: "m6_w3_d6", type: "run", heart: "Z2-Z3", label: "Sáb - ¡EL RETO: 60 MINUTOS!", desc: "Intenta correr 60 minutos del tirón de forma controlada. Equivalente a tus primeros 10K recuperados." },
+                { id: "m6_w3_d7", type: "rest", heart: "Reposo", label: "Dom - Descanso de Celebración", desc: "Has completado 6 meses de retorno inteligente al running." }
+            ],
+            4: [
+                { id: "m6_w4_d1", type: "run", heart: "Z1-Z2", label: "Lun - Rodaje Regenerativo", desc: "30' carrera muy lenta para soltar piernas tras el test de 60'." },
+                { id: "m6_w4_d2", type: "base", label: "Mar - Fuerza Base Continua", desc: "Mantenimiento muscular general preventivo." },
+                { id: "m6_w4_d3", type: "run", heart: "Z2", label: "Mié - Mantenimiento Estable", desc: "35' carrera continua cómoda." },
+                { id: "m6_w4_d4", type: "rest", heart: "Reposo", label: "Jue - Descanso Total", desc: "Descanso." },
+                { id: "m6_w4_d5", type: "strength", guide: "vasto", label: "Vie - Core general", desc: "Activación abdominal y lumbar regular." },
+                { id: "m6_w4_d6", type: "run", heart: "Z2", label: "Sáb - Rodaje Libre Consolidado", desc: "40-45 minutos corriendo por tus terrenos favoritos para cerrar el plan de forma triunfal." },
+                { id: "m6_w4_d7", type: "rest", heart: "Reposo", label: "Dom - Fin Total del Plan", desc: "Tu rodilla izquierda está blindada. ¡Enhorabuena, eres un runner recuperado!" }
+            ]
+        }
+    };
+
+    let currentMonth = 1;
+    let currentWeek = 1;
+    let completedExercises = JSON.parse(localStorage.getItem('run_completed_tasks_6m_g')) || {};
+    let weightHistory = JSON.parse(localStorage.getItem('run_weight_history_6m_g')) || [];
+    let activityLog = JSON.parse(localStorage.getItem('run_activity_log_6m_g')) || [];
+
+    function switchMonth(monthNum) {
+        currentMonth = monthNum;
+        document.querySelectorAll('.month-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`btn-m${monthNum}`).classList.add('active');
+        switchWeek(1);
+    }
+
+    function switchWeek(weekNum) {
+        currentWeek = weekNum;
+        document.querySelectorAll('.week-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`btn-w${weekNum}`).classList.add('active');
+        renderDays();
+    }
+
+    function toggleGuide(dayId) {
+        const panel = document.getElementById(`guide_${dayId}`);
+        const btn = document.getElementById(`btn_guide_${dayId}`);
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+            btn.innerText = '👁️ Ver Guía Técnica';
+        } else {
+            panel.style.display = 'block';
+            btn.innerText = '🙈 Ocultar Guía';
+        }
+    }
+
+    function renderDays() {
+        const container = document.getElementById('days-container');
+        container.innerHTML = ''; 
+        
+        const days = programData[currentMonth][currentWeek];
+        days.forEach(day => {
+            const isDone = completedExercises[day.id] || false;
+            
+            const card = document.createElement('div');
+            card.className = `day-card ${isDone ? 'completed' : ''}`;
+            card.id = `card_${day.id}`;
+            
+            let badgeText = "Descanso";
+            let badgeClass = "rest";
+            if (day.type === 'run') { badgeText = "Running"; badgeClass = "run"; }
+            if (day.type === 'strength') { badgeText = "Fuerza"; badgeClass = "strength"; }
+
+            let guideButtonHTML = '';
+            let guidePanelHTML = '';
+            
+            if (day.type === 'strength' && day.guide && exerciseGuides[day.guide]) {
+                guideButtonHTML = `<button id="btn_guide_${day.id}" class="guide-toggle-btn" onclick="toggleGuide('${day.id}')">👁️ Ver Guía Técnica</button>`;
+                guidePanelHTML = `<div id="guide_${day.id}" class="exercise-guide-panel">${exerciseGuides[day.guide]}</div>`;
+            }
+
+            card.innerHTML = `
+                <div class="day-header">
+                    <span class="day-name">${day.label}</span>
+                    <div class="badges-container">
+                        <span class="badge heart">❤️ ${day.heart}</span>
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                </div>
+                <div class="day-desc">${day.desc}</div>
+                ${guideButtonHTML}
+                ${guidePanelHTML}
+                <label class="checkbox-container">
+                    <input type="checkbox" id="chk_${day.id}" ${isDone ? 'checked' : ''} onchange="handleCheckboxChange('${day.id}', '${day.label}', '${day.type}', '${day.desc.replace(/'/g, "\\'")}')">
+                    Completado
+                </label>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function handleCheckboxChange(taskId, taskLabel, taskType, taskDesc) {
+        const checkbox = document.getElementById(`chk_${taskId}`);
+        if (checkbox.checked) {
+            markTaskComplete(taskId, taskLabel, taskType, taskDesc);
+        } else {
+            unmarkTask(taskId);
+        }
+    }
+
+    function markTaskComplete(taskId, taskLabel, taskType, taskDesc) {
+        completedExercises[taskId] = true;
+        localStorage.setItem('run_completed_tasks_6m_g', JSON.stringify(completedExercises));
+        
+        const card = document.getElementById(`card_${taskId}`);
+        if (card) card.classList.add('completed');
+        
+        if (!activityLog.some(item => item.id === taskId)) {
+            const date = new Date();
+            const dateStr = `${date.getDate()}/${date.getMonth() + 1}`;
+            
+            // Guardamos un título estructurado con el mes, semana, nombre y la descripción exacta
+            const structuredLabel = `M${currentMonth}S${currentWeek} - ${taskLabel}`;
+            
+            activityLog.unshift({ 
+                id: taskId, 
+                label: structuredLabel, 
+                desc: taskDesc,
+                type: taskType, 
+                date: dateStr 
+            });
+            localStorage.setItem('run_activity_log_6m_g', JSON.stringify(activityLog));
+        }
+        
+        updateStatsAndSummary();
+    }
+
+    function unmarkTask(taskId) {
+        completedExercises[taskId] = false;
+        localStorage.setItem('run_completed_tasks_6m_g', JSON.stringify(completedExercises));
+        
+        const card = document.getElementById(`card_${taskId}`);
+        if (card) card.classList.remove('completed');
+        
+        const checkbox = document.getElementById(`chk_${taskId}`);
+        if (checkbox) checkbox.checked = false;
+
+        activityLog = activityLog.filter(item => item.id !== taskId);
+        localStorage.setItem('run_activity_log_6m_g', JSON.stringify(activityLog));
+        
+        updateStatsAndSummary();
+    }
+
+    function updateStatsAndSummary() {
+        const runCount = activityLog.filter(item => item.type === 'run').length;
+        const strengthCount = activityLog.filter(item => item.type === 'strength').length;
+        
+        document.getElementById('count-run').innerText = runCount;
+        document.getElementById('count-strength').innerText = strengthCount;
+
+        const list = document.getElementById('summary-history-list');
+        list.innerHTML = '';
+        if (activityLog.length === 0) {
+            list.innerHTML = '<div style="text-align:center; color:#95a5a6; padding:10px; font-size:12px;">Aún no hay entrenamientos registrados en estos 6 meses.</div>';
+            return;
+        }
+        
+        activityLog.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'summary-item';
+            let emoji = item.type === 'run' ? '🏃‍♂️' : (item.type === 'strength' ? '💪' : '🛑');
+            
+            // Renderizamos el historial mostrando el título en negrita y el detalle completo abajo
+            div.innerHTML = `
+                <div class="summary-text">
+                    <strong>${emoji} ${item.label}</strong> <span style="color:#a0aec0; font-size:11px;">(${item.date})</span><br>
+                    <span style="color:#718096; font-size:11.5px; display:inline-block; margin-top:2px;">${item.desc || ''}</span>
+                </div>
+                <button class="delete-btn" onclick="unmarkTask('${item.id}')" title="Borrar registro">❌</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function saveWeight() {
+        const weightInput = document.getElementById('current-weight');
+        const weight = parseFloat(weightInput.value);
+        if (isNaN(weight) || weight <= 0) return;
+
+        const date = new Date();
+        const dateStr = `${date.getDate()}/${date.getMonth() + 1}`;
+        
+        weightHistory.unshift({ date: dateStr, value: weight });
+        localStorage.setItem('run_weight_history_6m_g', JSON.stringify(weightHistory));
+        renderWeightHistory();
+    }
+
+    function renderWeightHistory() {
+        const list = document.getElementById('weight-history-list');
+        list.innerHTML = '';
+        weightHistory.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <span>Fecha: ${item.date}</span>
+                <div>
+                    <strong style="margin-right:10px;">${item.value} kg</strong>
+                    <button class="delete-btn" onclick="deleteWeight(${index})" style="display:inline-flex;">❌</button>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function deleteWeight(index) {
+        weightHistory.splice(index, 1);
+        localStorage.setItem('run_weight_history_6m_g', JSON.stringify(weightHistory));
+        renderWeightHistory();
+    }
+
+    window.onload = function() {
+        renderDays();
+        updateStatsAndSummary();
+        renderWeightHistory();
+    };
+</script>
+
+</body>
+</html>
